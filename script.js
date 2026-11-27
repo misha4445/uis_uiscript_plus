@@ -134,9 +134,9 @@
       prefs.consoleOpen = prefs.consoleOpen !== false;
       prefs.device = prefs.device === 'mobile' ? 'mobile' : 'desktop';
 
-      const DEFAULT_CODE = `// UIscript 1.0 — стартовый пример
+      const DEFAULT_CODE = `// UIscript + 1.0 — стартовый пример
 окно "Демо"
-  заголовок "Привет, UIscript!"
+  заголовок "Привет, UIscript +!"
   текст "Введите имя и нажмите «Поздороваться»."
   поле имя
   строка
@@ -3870,7 +3870,7 @@
       function guessTitle(source) {
         const m = /^[ \t]*(?:окно|window)[ \t]+(["'])((?:\\.|(?!\1).)*)\1/mi.exec(String(source || ''));
         const raw = m ? m[2].replace(/\{[^{}]*\}/g, '').replace(/\\(.)/g, '$1').trim() : '';
-        return raw || 'UIscript — приложение';
+        return raw || 'UIscript + — приложение';
       }
 
       function buildStandaloneHtml(source = editor.value) {
@@ -3895,7 +3895,7 @@
 
         const runtimeHelpers = [
           'function logConsole(type, msg) {',
-          '  var tag = "[UIscript " + type + "]";',
+          '  var tag = "[UIscript + " + type + "]";',
           '  if (type === "error") console.error(tag, msg);',
           '  else if (type === "warn") console.warn(tag, msg);',
           '  else console.log(tag, msg);',
@@ -4428,7 +4428,7 @@
           if (/\.html?$/i.test(file.name)) {
             const extracted = extractExportedSource(text);
             if (extracted === null) {
-              showToast('В этом HTML-файле не найден код UIscript.', 'error');
+              showToast('В этом HTML-файле не найден код UIscript +.', 'error');
               return;
             }
             text = extracted;
