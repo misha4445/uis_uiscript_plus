@@ -41,7 +41,7 @@
 
 ## Что это такое
 
-**UIscript** — небольшой предметно-ориентированный язык (DSL) для создания интерактивных окон и мини-приложений в браузере. Вы описываете элементы интерфейса и их поведение короткими строками, а среда сама строит страницу. Для базовых задач не нужно знать HTML, CSS или JavaScript.
+**UIscript +** — Это fork UIscript. А сам UIscript предстовляет небольшим предметно-ориентированный языком (DSL) для создания интерактивных окон и мини-приложений в браузере. Вы описываете элементы интерфейса и их поведение короткими строками, а среда сама строит страницу. Для базовых задач не нужно знать HTML, CSS или JavaScript.
 
 Язык намеренно простой и русскоязычный, но это **отдельный язык со своим синтаксисом**, а не подмножество JavaScript. Поддерживаются английские псевдонимы команд (`window`, `button`, `click:` и т. д.).
 
@@ -53,7 +53,7 @@
 
 | Файл | Назначение |
 |------|------------|
-| Среда разработки (единственный HTML-файл проекта) | Редактор, консоль, предпросмотр, парсер, исполнитель и экспорт. Открывается в браузере без установки. |
+| Среда разработки (Файлы script.js, style.css, index.html) | Редактор, консоль, предпросмотр, парсер, исполнитель и экспорт. Открывается в браузере без установки. |
 | `README.md` | Этот файл. |
 | `LICENSE` | Текст лицензии Apache License 2.0. |
 
@@ -211,7 +211,7 @@
 
 - Описание языка соответствует **версии 1.0** среды.
 - При изменении команд или ограничений сверяйтесь с самой средой: она является источником истины.
-- Для запуска нужен современный браузер с поддержкой JavaScript (ES6+) и `localStorage`.
+- Для запуска нужен современный браузер с поддержкой JavaScript (ES6+) и `localStorage` ???.
 
 <a id="ru-security"></a>
 
@@ -226,14 +226,14 @@
 
 ## Как помочь проекту
 
-- **Сообщить об ошибке** — создайте issue в [репозитории на GitHub](https://github.com/gromhorse90022110-dot/uis_uiscript) и приложите минимальный пример кода, ожидаемое и фактическое поведение, браузер и устройство.
+- **Сообщить об ошибке** — создайте issue в [репозитории на GitHub](https://github.com/misha4445/uis_uiscript_plus) и приложите минимальный пример кода, ожидаемое и фактическое поведение, браузер и устройство.
 - **Предложить улучшение** — откройте issue с описанием задачи и примером использования.
 - **Предложить изменение кода** — создайте fork и pull request. Перед отправкой проверьте:
   - все 19 встроенных примеров запускаются без ошибок;
   - все 7 шаблонов открываются и работают;
   - экспорт `.html` открывается отдельно и работает;
   - самоучитель и README соответствуют новому поведению.
-- **Обсудить** — пишите в [Telegram-канал](https://t.me/uis_uiscript).
+- **Обсудить** — пишите в [Telegram-канал](https://t.me/uiscript_plus).
 
 <a id="ru-license"></a>
 
@@ -246,9 +246,9 @@
 ## Ссылки
 
 - Исходный код и issues: https://github.com/gromhorse90022110-dot/uis_uiscript
-- Telegram-канал: https://t.me/uis_uiscript
-- Самоучитель (PDF, русский, отдельный проект): https://gromhorse90022110-dot.github.io/uis_pdf_ru/
-- Самоучитель (PDF, English, отдельный проект): https://gromhorse90022110-dot.github.io/uis_pdf_en/
+- Telegram-канал: https://t.me/uiscript_plus
+- Самоучитель (PDF, русский, отдельный проект, ведёт на офицальный проект UIscript НЕ UIscript +): https://gromhorse90022110-dot.github.io/uis_pdf_ru/
+- Самоучитель (PDF, English, отдельный проект, ведёт на офицальный проект UIscript НЕ UIscript): https://gromhorse90022110-dot.github.io/uis_pdf_en/
 
 [↑ наверх](#top)
 
@@ -278,7 +278,7 @@
 
 ## What is it
 
-**UIscript** is a small domain-specific language (DSL) for building interactive windows and mini web apps in the browser. You describe interface elements and their behavior with short lines of code, and the IDE builds the page for you. Basic tasks do not require HTML, CSS, or JavaScript.
+**UIscript +** is a small domain-specific language (DSL) for building interactive windows and mini web apps in the browser. You describe interface elements and their behavior with short lines of code, and the IDE builds the page for you. Basic tasks do not require HTML, CSS, or JavaScript.
 
 The language uses Russian keywords by default, and **English aliases are supported** (`window`, `button`, `click:`, `if`, `function`, and so on). UIscript is **its own language with its own syntax**, not a subset of JavaScript.
 
@@ -423,15 +423,13 @@ Tip: after each section, change at least one line and check whether you understa
 
 <a id="en-source"></a>
 
-## Source code structure
+The IDE is divided into three modular files with no external libraries:
 
-The IDE is implemented as one file with no external libraries:
+- **`index.html`** — interface markup (menus, editor, console, preview, modal dialogs).
+- **`style.css`** — styles and layout of the IDE.
+- **`script.js`** — all core logic of the parser, runtime, and UI.
 
-- **Styles** — the `<style>` block (lines 9–1063).
-- **Interface markup** — menus, editor, console, preview, modal dialogs (lines 1064–1485).
-- **Logic** — the `<script>` block (lines 1486–6548).
-
-Main logic components:
+Main logic components inside `script.js`:
 
 - **Parser** — `parseProgram`, `parseStatement`, `parseElement`, `parseEvent`, `parseIf`, `parseRepeat`, `parseFunction`, `parseTimer`, `parseRequestClause`. English aliases are mapped through the `EN_ALIASES` table.
 - **Expressions** — `compileExpression`, `evalExpression`, `looseEquals`, `compareValues`.
@@ -461,16 +459,18 @@ Before exporting, the IDE parses the source, performs a dry run without timers o
 
 <a id="en-contributing"></a>
 
+#<a id="en-contributing"></a>
+
 ## Contributing
 
-- **Report a bug** — open an issue in the [GitHub repository](https://github.com/gromhorse90022110-dot/uis_uiscript) with a minimal code sample, the expected and actual behavior, your browser, and your device.
+- **Report a bug** — open an issue in the [UIscript+ GitHub repository](https://github.com) with a minimal code sample, the expected and actual behavior, your browser, and your device.
 - **Suggest an improvement** — open an issue describing the task and a usage example.
 - **Submit a code change** — fork the repository and open a pull request. Before submitting, check that:
   - all 19 built-in examples run without errors;
   - all 7 templates open and work;
   - the `.html` export opens and works on its own;
-  - the guide and this README match the new behavior.
-- **Discuss** — join the [Telegram channel](https://t.me/uis_uiscript).
+  - this README matches the new behavior.
+- **Discuss** — join the [UIscript+ Telegram channel](https://t.me).
 
 <a id="en-license"></a>
 
@@ -482,9 +482,10 @@ This project is licensed under the [Apache License 2.0](LICENSE). The full licen
 
 ## Links
 
-- Source code and issues: https://github.com/gromhorse90022110-dot/uis_uiscript
-- Telegram channel: https://t.me/uis_uiscript
-- Self-study guide (PDF, Russian, separate project): https://gromhorse90022110-dot.github.io/uis_pdf_ru/
-- Self-study guide (PDF, English, separate project): https://gromhorse90022110-dot.github.io/uis_pdf_en/
+- Source code and issues (UIscript+): https://github.com
+- Original UIscript repository: https://github.com/gromhorse90022110-dot/uis_uiscript
+- Telegram channel (UIscript+): https://t.me
+- Self-study guide (PDF, Russian, links to the official UIscript project): https://gromhorse90022110-dot.github.io/uis_pdf_ru/
+- Self-study guide (PDF, English, links to the official UIscript project): https://gromhorse90022110-dot.github.io/uis_pdf_en/
 
 [↑ back to top](#top)
