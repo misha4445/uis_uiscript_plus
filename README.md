@@ -1,6 +1,6 @@
 <a id="top"></a>
 
-# UIscript — среда разработки и самоучитель / UIscript — IDE and Self-Study Guide
+# UIscript + — Fork UIscript-среда разработки и самоучитель / UIscript + — Fork UIscript-IDE and Self-Study Guide
 ![logotype](uis_1photo.jpg)
 <p align="center">
   <b>Язык интерактивных интерфейсов для начинающих: от первой строки до мини-приложений в браузере.</b><br>
