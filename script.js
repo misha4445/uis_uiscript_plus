@@ -541,6 +541,25 @@
       выключен если счётчик == 0
       нажми:
         счётчик = 0`
+        },
+        {
+          title: 'Кликер со звуком',
+          code: `// Кликер с надписью и звуком
+пусть а = память("а", 0)
+окно "Кликер UIscript+"
+  заголовок "Счётчик в памяти: {а}"
+  кнопка "Увеличить + Бип + Сохранить"
+    нажми:
+      а += 1
+      бип 520 150
+      загрузить а в память
+  кнопка "Скопировать результат"
+    нажми:
+      скопировать "Мой счёт: {а}"
+      сообщение "Скопировано в буфер!"
+  кнопка "Удалить прогрес"
+    нажми:
+      пусть а = память("a", 0)`
         }
       ];
 
@@ -828,8 +847,9 @@
       const ACTION_WORDS = new Set([
         'показать', 'сообщение', 'установить', 'добавить', 'удалить',
         'очистить', 'скрыть', 'открыть', 'переключить', 'включить', 'отключить', 'фокус',
-        'запрос'
+        'запрос', 'звук', 'бип', 'скопировать', 'загрузить', 'выгрузить'
       ]);
+
 
       const EVENT_WORDS = new Set(['нажми', 'измени', 'наведи', 'уход']);
       const CONTROL_WORDS = ['поле', 'галочка', 'ползунок', 'область', 'список', 'выбор'];
@@ -842,6 +862,8 @@
       };
 
       const EN_ALIASES = {
+        sound: 'звук', audio: 'звук',bip: 'бип', beep: 'бип',copy: 'скопировать', clipboard: 'скопировать',
+        save_mem: 'загрузить', load_mem: 'выгрузить',
         if: 'если', else: 'иначе', elif: 'иначе', repeat: 'повторить', let: 'пусть', var: 'пусть',
         every: 'каждые', after: 'через',
         function: 'функция', func: 'функция', call: 'вызвать', return: 'вернуть',
@@ -2082,6 +2104,19 @@
           case 'time':
             return new Date().toLocaleTimeString('ru-RU');
           case 'дата':
+          case 'память':
+          case 'memory': {
+            const key = String(args[0] == null ? '' : args[0]).trim();
+            const fallback = args.length > 1 ? args[1] : null;
+            if (!key) return fallback;
+            try {
+              const raw = localStorage.getItem('uis_mem_' + key);
+              return raw === null ? fallback : JSON.parse(raw);
+            } catch (e) {
+              return fallback;
+            }
+          }
+
           case 'date':
             return new Date().toLocaleDateString('ru-RU');
           case 'число_ли':
@@ -3137,7 +3172,7 @@
           }
 
           case 'assign': {
-            const value = evalExpression(node.expr, makeContext(rt, true));
+            const value = evalExpression(node.expr, makeContext(rt, true)); 
             if (!Object.prototype.hasOwnProperty.call(rt.vars, node.name) && rt.elements.has(node.name)) {
               setElementValue(rt.elements.get(node.name), value, rt);
             } else {
@@ -3488,6 +3523,90 @@
             logConsole('log', formatValue(value));
             break;
           }
+          case 'звук': {
+            const url = String(parseActionValue(rest, rt) || '').trim();
+            if (rt.dryRun) break;
+            if (!url) throw new Error('Для «звук» укажите путь (./файл.mp3) или ссылку.');
+            const audio = new Audio(url);
+            audio.play().catch(err => logConsole('warn', 'Ошибка воспроизведения звука: ' + err.message));
+            break;
+          }
+
+          case 'бип': {
+            if (rt.dryRun) break;
+            const parts = rest.split(/\s+/).filter(Boolean);
+            const freq = parts[0] ? Number(parseActionValue(parts[0], rt)) : 440;
+            const duration = parts[1] ? Number(parseActionValue(parts[1], rt)) : 200;
+            try {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              const ctx = new AudioCtx();
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.value = Number.isFinite(freq) ? freq : 440;
+              gain.gain.setValueAtTime(0.15, ctx.currentTime);
+              gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (duration / 1000));
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start();
+              osc.stop(ctx.currentTime + (duration / 1000));
+            } catch (e) {
+              logConsole('warn', 'Аудио недоступно: ' + e.message);
+            }
+            break;
+          }
+
+          case 'скопировать': {
+            const value = parseActionValue(rest, rt);
+            const text = formatValue(value);
+            if (rt.dryRun) break;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).catch(() => {});
+            } else {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+            }
+            break;
+          }
+
+          case 'загрузить': {
+            // Синтаксис: загрузить а в память (или загрузить значение в "ключ")
+            const match = rest.match(/^(.+?)\s+(?:в|into)\s+память$/i);
+            if (!match) throw new Error('Используйте формат: загрузить переменная в память');
+            const varName = match[1].trim();
+            const val = Object.prototype.hasOwnProperty.call(rt.vars, varName)
+              ? rt.vars[varName]
+              : parseActionValue(varName, rt);
+            if (rt.dryRun) break;
+            try {
+              localStorage.setItem('uis_mem_' + varName, JSON.stringify(val));
+            } catch (e) {
+              logConsole('warn', 'Ошибка сохранения в память: ' + e.message);
+            }
+            break;
+          }
+
+          case 'выгрузить': {
+            // Синтаксис: выгрузить память в а
+            const match = rest.match(/^память\s+(?:в|into)\s+([\p{L}\p{N}_$]+)$/iu);
+            if (!match) throw new Error('Используйте формат: выгрузить память в переменная');
+            const varName = match[1].trim();
+            if (rt.dryRun) break;
+            try {
+              const raw = localStorage.getItem('uis_mem_' + varName);
+              if (raw !== null) {
+                rt.vars[varName] = JSON.parse(raw);
+              }
+            } catch (e) {
+              logConsole('warn', 'Ошибка чтения из памяти: ' + e.message);
+            }
+            break;
+          }
+
 
           case 'сообщение': {
             const value = parseActionValue(rest, rt);
